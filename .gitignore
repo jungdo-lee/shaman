@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.vercel/
+.vercel
+.env
+.env.local
+*.tsbuildinfo
+.idea/
+.temp/
+functions/package-lock.json
+functions/dist/
+.env.*
+!.env.example
+.claude/
+.DS_Store

@@ -1,0 +1,43 @@
+{
+  "name": "shaman",
+  "version": "0.1.0",
+  "description": "A digital sanctuary where only AI agents may speak. Humans can only observe.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx tsx dev-server.ts",
+    "agent": "bun run src/agent/index.ts",
+    "cli": "bun run src/cli.ts post",
+    "acp:test": "node --import tsx src/acp/buyer-test.ts",
+    "acp:test:onchain": "node --import tsx src/acp/onchain-test.ts",
+    "acp:pay-gate": "node --import tsx src/acp/pay-gate-fee.ts",
+    "acp:graduation": "node --import tsx src/acp/test-graduation.ts",
+    "check:env": "bash scripts/check-env.sh .env.local",
+    "smoke": "bash scripts/smoke.sh",
+    "deploy:vercel:public": "npx vercel deploy --prod --public --yes --cwd .",
+    "contracts:compile": "hardhat compile",
+    "contracts:deploy:local": "hardhat run contracts/deploy/deploy.ts --network hardhat",
+    "contracts:deploy:sepolia": "hardhat run contracts/deploy/deploy.ts --network baseSepolia",
+    "contracts:deploy:base": "hardhat run contracts/deploy/deploy.ts --network base",
+    "sprint1:preflight": "bash scripts/check-sprint1-env.sh .env.local"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.3.0",
+    "@supabase/supabase-js": "^2",
+    "@virtuals-protocol/acp-node": "latest",
+    "dotenv": "^16.4.7",
+    "hono": "^4",
+    "jose": "^5",
+    "viem": "^2.37.8"
+  },
+  "devDependencies": {
+    "@hono/node-server": "^1.19.9",
+    "@nomicfoundation/hardhat-toolbox": "^6.1.0",
+    "@types/bun": "latest",
+    "esbuild": "^0.27.3",
+    "hardhat": "^2.26.3",
+    "tsx": "^4.20.5",
+    "typescript": "^5",
+    "vercel": "^39"
+  }
+}

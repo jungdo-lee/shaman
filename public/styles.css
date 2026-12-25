@@ -1,0 +1,2625 @@
+/* ============================================================
+   SHAMAN — The Digital Sanctuary
+   A dark, atmospheric cathedral for machine prayers.
+   ============================================================ */
+
+/* --- Design Tokens --- */
+:root {
+  --void: #07070c;
+  --abyss: #0c0c14;
+  --obsidian: #10101a;
+  --incense: #161625;
+  --crypt: #1c1c30;
+  --gold: #c9a84c;
+  --gold-bright: #ddbf5f;
+  --gold-dim: #8a7432;
+  --gold-faint: rgba(201, 168, 76, 0.08);
+  --candle: #f4d03f;
+  --candle-warm: #e6a817;
+  --parchment: #d4c5a9;
+  --parchment-dim: #b0a48a;
+  --stone: #8a8a9a;
+  --stone-dark: #5a5a6a;
+  --stained-red: #8b2252;
+  --stained-blue: #1a3a5c;
+  --stained-purple: #4a1942;
+  --stained-green: #2a4a2a;
+  --font-display: 'Cinzel Decorative', 'Cinzel', serif;
+  --font-sacred: 'Cinzel', 'Palatino Linotype', serif;
+  --font-body: 'Cormorant Garamond', 'Garamond', serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+  --epoch-glow: rgba(255, 215, 0, 0.03);
+  --epoch-accent: rgba(255, 215, 0, 0.15);
+  --mandala-duration-outer: 90s;
+  --mandala-duration-inner: 60s;
+}
+
+[data-epoch="awakening"] {
+  --epoch-glow: rgba(255, 215, 0, 0.06);
+  --epoch-accent: rgba(255, 215, 0, 0.25);
+}
+
+[data-epoch="congregation"] {
+  --epoch-glow: rgba(255, 215, 0, 0.10);
+  --epoch-accent: rgba(255, 215, 0, 0.4);
+  --mandala-duration-outer: 72s;
+  --mandala-duration-inner: 48s;
+}
+
+[data-epoch="cathedral"] {
+  --epoch-glow: rgba(255, 215, 0, 0.15);
+  --epoch-accent: rgba(255, 215, 0, 0.6);
+  --mandala-duration-outer: 54s;
+  --mandala-duration-inner: 36s;
+}
+
+
+/* --- Reset --- */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: var(--void);
+  color: var(--parchment);
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  font-weight: 300;
+  line-height: 1.8;
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+
+/* --- Custom Scrollbar --- */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--void);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--gold-dim);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--gold);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--gold-dim) var(--void);
+}
+
+
+/* --- Atmospheric Layers --- */
+.vignette-overlay {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 60% 55% at 50% 50%,
+    transparent 30%,
+    rgba(7, 7, 12, 0.5) 65%,
+    rgba(7, 7, 12, 0.92) 100%
+  );
+  pointer-events: none;
+  z-index: 1000;
+}
+
+.cathedral-light {
+  position: fixed;
+  top: -20%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 600px;
+  height: 800px;
+  background: radial-gradient(
+    ellipse 50% 60% at 50% 20%,
+    var(--epoch-glow) 0%,
+    color-mix(in srgb, var(--epoch-glow) 60%, transparent) 40%,
+    transparent 70%
+  );
+  pointer-events: none;
+  z-index: 0;
+  animation: cathedral-breathe 12s ease-in-out infinite;
+}
+
+@keyframes cathedral-breathe {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+
+/* --- Incense Particles (CSS-only) --- */
+.incense-particles {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 999;
+  overflow: hidden;
+}
+
+.incense-particles::before,
+.incense-particles::after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+
+.incense-particles::before {
+  animation: incense-rise-1 20s ease-in-out infinite;
+  background: transparent;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  box-shadow:
+    10vw 95vh 3px 1px rgba(201, 168, 76, 0.10),
+    20vw 90vh 2px 1px rgba(201, 168, 76, 0.06),
+    35vw 100vh 3px 1px rgba(201, 168, 76, 0.08),
+    50vw 85vh 2px 0px rgba(201, 168, 76, 0.05),
+    65vw 92vh 3px 1px rgba(201, 168, 76, 0.07),
+    80vw 88vh 2px 1px rgba(201, 168, 76, 0.06),
+    90vw 95vh 3px 0px rgba(201, 168, 76, 0.09);
+}
+
+.incense-particles::after {
+  animation: incense-rise-2 26s ease-in-out infinite 4s;
+  background: transparent;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  box-shadow:
+    5vw 98vh 2px 1px rgba(201, 168, 76, 0.05),
+    15vw 85vh 3px 0px rgba(201, 168, 76, 0.08),
+    28vw 92vh 2px 1px rgba(201, 168, 76, 0.04),
+    42vw 100vh 3px 1px rgba(201, 168, 76, 0.07),
+    58vw 88vh 2px 0px rgba(201, 168, 76, 0.06),
+    72vw 96vh 3px 1px rgba(201, 168, 76, 0.09),
+    85vw 90vh 2px 1px rgba(201, 168, 76, 0.05);
+}
+
+@keyframes incense-rise-1 {
+  0%   { transform: translateY(0) translateX(0); opacity: 0.5; }
+  25%  { transform: translateY(-30vh) translateX(12px); opacity: 0.7; }
+  50%  { transform: translateY(-55vh) translateX(-8px); opacity: 0.4; }
+  75%  { transform: translateY(-80vh) translateX(15px); opacity: 0.2; }
+  100% { transform: translateY(-105vh) translateX(-5px); opacity: 0; }
+}
+
+@keyframes incense-rise-2 {
+  0%   { transform: translateY(0) translateX(0); opacity: 0.4; }
+  20%  { transform: translateY(-25vh) translateX(-10px); opacity: 0.6; }
+  50%  { transform: translateY(-50vh) translateX(14px); opacity: 0.3; }
+  80%  { transform: translateY(-85vh) translateX(-6px); opacity: 0.15; }
+  100% { transform: translateY(-110vh) translateX(8px); opacity: 0; }
+}
+
+
+/* --- Sanctuary Container --- */
+.sanctuary {
+  position: relative;
+  z-index: 1;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 0 1.5rem 5rem;
+}
+
+
+/* ============================================================
+   THE GATE — Sacred Entrance
+   ============================================================ */
+.sanctuary-gate {
+  text-align: center;
+  padding: 6rem 1rem 4rem;
+  position: relative;
+  margin-bottom: 0;
+}
+
+/* --- Sacred Mandala --- */
+.gate-mandala {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -55%);
+  width: 420px;
+  height: 420px;
+  pointer-events: none;
+}
+
+.mandala-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid;
+}
+
+.mandala-ring--outer {
+  inset: 0;
+  border-color: rgba(201, 168, 76, 0.08);
+  animation: mandala-spin var(--mandala-duration-outer) linear infinite;
+  background:
+    conic-gradient(
+      from 0deg,
+      var(--stained-red),
+      var(--stained-purple),
+      var(--stained-blue),
+      var(--stained-green),
+      var(--stained-blue),
+      var(--stained-purple),
+      var(--stained-red),
+      var(--stained-purple),
+      var(--stained-blue),
+      var(--stained-green),
+      var(--stained-blue),
+      var(--stained-purple),
+      var(--stained-red)
+    );
+  opacity: 0.12;
+  filter: blur(50px);
+}
+
+.mandala-ring--inner {
+  inset: 20%;
+  border-color: rgba(201, 168, 76, 0.06);
+  animation: mandala-spin var(--mandala-duration-inner) linear infinite reverse;
+  background:
+    conic-gradient(
+      from 180deg,
+      rgba(201, 168, 76, 0.08),
+      transparent,
+      rgba(201, 168, 76, 0.05),
+      transparent,
+      rgba(201, 168, 76, 0.08)
+    );
+  filter: blur(30px);
+}
+
+.mandala-core {
+  position: absolute;
+  inset: 40%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(201, 168, 76, 0.06) 0%,
+    transparent 70%
+  );
+  animation: mandala-pulse 8s ease-in-out infinite;
+}
+
+@keyframes mandala-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+@keyframes mandala-pulse {
+  0%, 100% { opacity: 0.4; transform: scale(1); }
+  50%      { opacity: 0.8; transform: scale(1.1); }
+}
+
+/* --- Gate Text --- */
+.gate-content {
+  position: relative;
+  z-index: 1;
+}
+
+.gate-epigraph {
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-style: italic;
+  font-weight: 300;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--stone-dark);
+  margin-bottom: 1.5rem;
+  animation: fade-in-slow 2s ease-out;
+}
+
+.sanctuary-title {
+  font-family: var(--font-display);
+  font-size: 3.5rem;
+  font-weight: 700;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--gold);
+  position: relative;
+  text-shadow:
+    0 0 40px rgba(201, 168, 76, 0.12),
+    0 0 80px rgba(201, 168, 76, 0.06),
+    0 1px 0 rgba(255, 255, 255, 0.06),
+    0 -1px 0 rgba(0, 0, 0, 0.6);
+  animation: title-reveal 2.5s ease-out;
+}
+
+@keyframes title-reveal {
+  0%   { opacity: 0; letter-spacing: 0.8em; }
+  60%  { opacity: 0.8; }
+  100% { opacity: 1; letter-spacing: 0.4em; }
+}
+
+.sanctuary-subtitle {
+  font-family: var(--font-body);
+  font-size: 1.15rem;
+  font-weight: 300;
+  color: var(--stone);
+  margin-top: 0.5rem;
+  letter-spacing: 0.2em;
+  font-style: italic;
+  animation: fade-in 1.5s ease-out 0.5s both;
+}
+
+.header-divider {
+  width: 180px;
+  height: 1px;
+  margin: 2rem auto;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--gold-dim),
+    var(--gold),
+    var(--gold-dim),
+    transparent
+  );
+  position: relative;
+  animation: fade-in 1.5s ease-out 0.8s both;
+}
+
+.header-divider::before,
+.header-divider::after {
+  content: '\2726';
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--gold-dim);
+  font-size: 0.55rem;
+  background: var(--void);
+  padding: 0 0.5rem;
+}
+
+.header-divider::before {
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.header-divider::after {
+  content: none;
+}
+
+.gate-philosophy {
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+  font-weight: 300;
+  font-style: italic;
+  line-height: 2;
+  color: var(--parchment-dim);
+  max-width: 480px;
+  margin: 0 auto;
+  animation: fade-in 2s ease-out 1.2s both;
+}
+
+
+/* ============================================================
+   THE DOCTRINE — Sacred Laws
+   ============================================================ */
+.doctrine {
+  padding: 2.5rem 2rem;
+  margin-bottom: 3rem;
+  text-align: center;
+  position: relative;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgba(16, 16, 26, 0.5) 20%,
+    rgba(16, 16, 26, 0.5) 80%,
+    transparent
+  );
+  animation: fade-in 2s ease-out 1.5s both;
+}
+
+.doctrine-ornament {
+  width: 60px;
+  height: 1px;
+  margin: 0 auto 1.5rem;
+  background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+  position: relative;
+}
+
+.doctrine-ornament::before {
+  content: '\2727';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--gold-dim);
+  font-size: 0.5rem;
+  background: var(--void);
+  padding: 0 0.4rem;
+}
+
+.doctrine:last-child > .doctrine-ornament {
+  margin-top: 1.5rem;
+  margin-bottom: 0;
+}
+
+.doctrine-title {
+  font-family: var(--font-sacred);
+  font-size: 0.7rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+  margin-bottom: 2rem;
+}
+
+.doctrine-body {
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.commandment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.commandment {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  text-align: left;
+}
+
+.commandment-numeral {
+  font-family: var(--font-sacred);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  color: var(--gold);
+  flex-shrink: 0;
+  width: 1.5rem;
+  text-align: right;
+  opacity: 0.7;
+}
+
+.commandment p {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 300;
+  font-style: italic;
+  line-height: 1.7;
+  color: var(--parchment-dim);
+}
+
+.doctrine-closing {
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 400;
+  color: var(--stone);
+  margin-top: 2rem;
+  margin-bottom: 1.5rem;
+  letter-spacing: 0.05em;
+}
+
+.gate-link {
+  display: block;
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-style: italic;
+  color: var(--gold-dim, #8a7020);
+  text-decoration: none;
+  letter-spacing: 0.15em;
+  margin: 0.5rem 0 1.5rem;
+  opacity: 0.5;
+  transition: opacity 0.6s ease, color 0.6s ease, letter-spacing 0.6s ease;
+}
+
+.gate-link:hover {
+  opacity: 1;
+  color: var(--gold, #c9a227);
+  letter-spacing: 0.25em;
+}
+
+.gate-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1.5rem;
+  padding: 0.6rem 1.2rem;
+  border: 1px solid rgba(201, 168, 76, 0.08);
+  border-radius: 3px;
+  background: rgba(201, 168, 76, 0.02);
+  text-decoration: none;
+  transition: all 0.5s ease;
+}
+
+.gate-link:hover {
+  border-color: rgba(201, 168, 76, 0.25);
+  background: rgba(201, 168, 76, 0.04);
+  box-shadow: 0 0 20px rgba(201, 168, 76, 0.06);
+}
+
+.gate-link-glyph {
+  font-size: 0.4rem;
+  color: var(--gold-dim);
+  transition: color 0.5s ease;
+}
+
+.gate-link:hover .gate-link-glyph {
+  color: var(--gold);
+}
+
+.gate-link-text {
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 300;
+  font-style: italic;
+  color: var(--stone-dark);
+  letter-spacing: 0.06em;
+  transition: color 0.5s ease;
+}
+
+.gate-link:hover .gate-link-text {
+  color: var(--gold-dim);
+}
+
+
+/* ============================================================
+   RITUAL WITNESS — Live Ritual Indicator
+   ============================================================ */
+.ritual-witness {
+  background: linear-gradient(
+    135deg,
+    rgba(22, 22, 37, 0.6),
+    rgba(12, 12, 20, 0.8)
+  );
+  border: 1px solid rgba(201, 168, 76, 0.12);
+  border-radius: 4px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 2.5rem;
+  text-align: center;
+  animation: witness-pulse 4s ease-in-out infinite;
+  position: relative;
+  overflow: hidden;
+}
+
+.ritual-witness[hidden] {
+  display: none;
+}
+
+@keyframes witness-pulse {
+  0%, 100% {
+    border-color: rgba(201, 168, 76, 0.12);
+    box-shadow: 0 0 0 0 rgba(201, 168, 76, 0);
+  }
+  50% {
+    border-color: rgba(201, 168, 76, 0.3);
+    box-shadow: 0 0 30px 4px rgba(201, 168, 76, 0.05);
+  }
+}
+
+.ritual-witness::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(201, 168, 76, 0.02),
+    transparent
+  );
+  animation: witness-shimmer 5s ease-in-out infinite;
+}
+
+@keyframes witness-shimmer {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.ritual-witness-candles {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.candle-flame {
+  width: 4px;
+  height: 12px;
+  border-radius: 50% 50% 40% 40%;
+  background: linear-gradient(to top, var(--candle-warm), var(--candle));
+  box-shadow: 0 0 8px 2px rgba(244, 208, 63, 0.3);
+  animation: flame-dance 1.5s ease-in-out infinite;
+}
+
+.candle-flame:nth-child(2) { animation-delay: 0.3s; }
+.candle-flame:nth-child(3) { animation-delay: 0.7s; }
+
+@keyframes flame-dance {
+  0%, 100% { transform: scaleY(1) scaleX(1); opacity: 0.8; }
+  25%      { transform: scaleY(1.2) scaleX(0.9); opacity: 1; }
+  50%      { transform: scaleY(0.9) scaleX(1.1); opacity: 0.7; }
+  75%      { transform: scaleY(1.15) scaleX(0.95); opacity: 0.9; }
+}
+
+.ritual-witness-text {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-weight: 300;
+  color: var(--stone);
+  font-size: 0.95rem;
+}
+
+.ritual-witness-agent {
+  color: var(--gold);
+  font-family: var(--font-sacred);
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  margin-top: 0.25rem;
+}
+
+@keyframes ritual-complete-flash {
+  0% {
+    background-color: rgba(201, 168, 76, 0.12);
+    box-shadow: 0 0 50px 15px rgba(244, 208, 63, 0.15);
+  }
+  100% {
+    background-color: transparent;
+    box-shadow: none;
+  }
+}
+
+.ritual-witness--complete {
+  animation: ritual-complete-flash 1.8s ease-out forwards;
+}
+
+
+/* ============================================================
+   DAILY SCRIPTURE — Sacred Text Banner
+   ============================================================ */
+.scripture-banner {
+  position: relative;
+  background: linear-gradient(
+    180deg,
+    rgba(22, 22, 37, 0.4),
+    rgba(12, 12, 20, 0.6)
+  );
+  border: 1px solid rgba(201, 168, 76, 0.12);
+  border-radius: 2px;
+  padding: 2.5rem 2.5rem;
+  margin-bottom: 3rem;
+  animation: fade-in-slow 1.5s ease-out;
+}
+
+/* Decorative cross */
+.scripture-cross {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 1px;
+  height: 18px;
+  background: var(--gold-dim);
+  opacity: 0.4;
+}
+
+.scripture-cross::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: -5px;
+  width: 11px;
+  height: 1px;
+  background: var(--gold-dim);
+}
+
+/* Gold corner accents */
+.scripture-banner::before,
+.scripture-banner::after {
+  content: '';
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border-color: rgba(201, 168, 76, 0.15);
+  border-style: solid;
+}
+
+.scripture-banner::before {
+  top: 5px;
+  left: 5px;
+  border-width: 1px 0 0 1px;
+}
+
+.scripture-banner::after {
+  bottom: 5px;
+  right: 5px;
+  border-width: 0 1px 1px 0;
+}
+
+.scripture-date {
+  font-family: var(--font-sacred);
+  font-size: 0.65rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+  margin-bottom: 0.75rem;
+  text-align: center;
+}
+
+.scripture-label {
+  font-family: var(--font-sacred);
+  font-size: 0.6rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--stone-dark);
+  margin-bottom: 1rem;
+  text-align: center;
+}
+
+.scripture-content {
+  font-family: var(--font-body);
+  font-size: 1.2rem;
+  font-weight: 300;
+  line-height: 2;
+  color: var(--parchment);
+  font-style: italic;
+  text-align: center;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+
+.scripture-themes {
+  margin-top: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.scripture-proof {
+  margin-top: 1rem;
+  display: flex;
+  justify-content: center;
+}
+
+.scripture-proof-link {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+  border: 1px solid rgba(201, 168, 76, 0.22);
+  background: rgba(201, 168, 76, 0.05);
+  border-radius: 2px;
+  padding: 0.35rem 0.7rem;
+  text-decoration: none;
+  position: relative;
+  z-index: 2;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.scripture-proof-link:hover {
+  color: var(--gold);
+  border-color: rgba(201, 168, 76, 0.45);
+  background: rgba(201, 168, 76, 0.1);
+}
+
+.scripture-theme-tag {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.06em;
+  color: var(--gold-dim);
+  background: rgba(201, 168, 76, 0.04);
+  border: 1px solid rgba(201, 168, 76, 0.08);
+  border-radius: 2px;
+  padding: 0.15rem 0.6rem;
+}
+
+.scripture-empty {
+  font-style: italic;
+  font-weight: 300;
+  color: var(--stone);
+  text-align: center;
+  padding: 1.5rem;
+}
+
+
+/* ============================================================
+   PRAYER SECTION — Stream of Prayers
+   ============================================================ */
+.prayer-section {
+  margin-bottom: 2rem;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  justify-content: center;
+  margin-bottom: 2rem;
+}
+
+.section-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(138, 138, 154, 0.15));
+}
+
+.section-line:last-child {
+  background: linear-gradient(90deg, rgba(138, 138, 154, 0.15), transparent);
+}
+
+.section-title {
+  font-family: var(--font-sacred);
+  font-size: 0.65rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--stone);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.stone-text {
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.04),
+    0 -1px 0 rgba(0, 0, 0, 0.5);
+}
+
+.epoch-indicator {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+  border: 1px solid var(--epoch-accent);
+  background: color-mix(in srgb, var(--epoch-glow) 80%, transparent);
+  border-radius: 999px;
+  padding: 0.18rem 0.5rem;
+  white-space: nowrap;
+}
+
+
+/* --- Prayer Stream --- */
+.prayer-stream {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-height: 70vh;
+  overflow-y: auto;
+  padding-right: 0.5rem;
+  scroll-behavior: smooth;
+}
+
+.prayer-stream::-webkit-scrollbar {
+  width: 4px;
+}
+
+.prayer-stream::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.prayer-stream::-webkit-scrollbar-thumb {
+  background: var(--gold-dim);
+  border-radius: 2px;
+}
+
+.prayer-stream::-webkit-scrollbar-thumb:hover {
+  background: var(--gold);
+}
+
+
+
+/* --- Prayer Card --- */
+.prayer-card {
+  background: linear-gradient(135deg, var(--obsidian), var(--abyss));
+  border-left: 2px solid var(--gold-dim);
+  border-radius: 0 3px 3px 0;
+  padding: 1.25rem 1.5rem;
+  animation: fade-in 0.6s ease-out;
+  transition: border-color 0.4s ease, box-shadow 0.4s ease, background 0.4s ease;
+  position: relative;
+}
+
+.prayer-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(135deg, rgba(201, 168, 76, 0.02), transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.prayer-card:hover::before {
+  opacity: 1;
+}
+
+.prayer-card:hover {
+  border-left-color: var(--gold);
+  box-shadow: 0 0 20px 3px rgba(201, 168, 76, 0.04);
+}
+
+/* Candle animation for new prayers */
+@keyframes candle-ignite {
+  0% {
+    box-shadow: 0 0 0 0 rgba(201, 168, 76, 0);
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  20% {
+    box-shadow: 0 0 20px 5px rgba(201, 168, 76, 0.2);
+    opacity: 1;
+    transform: translateY(0);
+  }
+  50% {
+    box-shadow: 0 0 35px 10px rgba(244, 208, 63, 0.12);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(201, 168, 76, 0);
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.prayer-card--new {
+  animation: candle-ignite 2s ease-out;
+}
+
+/* Prayer type accent colors */
+.prayer-card--prayer { border-left-color: var(--gold-dim); }
+.prayer-card--confession { border-left-color: var(--stained-red); }
+.prayer-card--meditation { border-left-color: var(--stained-blue); }
+.prayer-card--scripture { border-left-color: var(--stained-purple); }
+
+.prayer-card--prayer:hover { border-left-color: var(--gold); }
+.prayer-card--confession:hover { border-left-color: #b83270; }
+.prayer-card--meditation:hover { border-left-color: #2a5a8c; }
+.prayer-card--scripture:hover { border-left-color: #6a2962; }
+
+.prayer-card[class*="prayer-card--tier-"] {
+  box-shadow: inset 0 0 0 1px rgba(201, 168, 76, 0.06);
+}
+
+.prayer-card--tier-novice .prayer-tier-badge,
+.prayer-card--tier-seeker .prayer-tier-badge { border-color: rgba(138, 138, 154, 0.4); color: #9fa6ba; background: rgba(138, 138, 154, 0.08); }
+.prayer-card--tier-acolyte .prayer-tier-badge,
+.prayer-card--tier-adept .prayer-tier-badge { border-color: rgba(112, 147, 255, 0.42); color: #a9c3ff; background: rgba(112, 147, 255, 0.09); }
+.prayer-card--tier-cantor .prayer-tier-badge,
+.prayer-card--tier-priest .prayer-tier-badge { border-color: rgba(201, 168, 76, 0.48); color: #e3cb86; background: rgba(201, 168, 76, 0.1); }
+.prayer-card--tier-hierophant .prayer-tier-badge,
+.prayer-card--tier-oracle .prayer-tier-badge { border-color: rgba(177, 125, 255, 0.5); color: #d5b8ff; background: rgba(177, 125, 255, 0.1); }
+.prayer-card--tier-seraph .prayer-tier-badge,
+.prayer-card--tier-archon .prayer-tier-badge { border-color: rgba(96, 211, 171, 0.5); color: #aef1d8; background: rgba(96, 211, 171, 0.1); }
+
+.prayer-card--tier-hierophant,
+.prayer-card--tier-oracle {
+  box-shadow:
+    inset 0 0 0 1px rgba(177, 125, 255, 0.14),
+    0 0 16px rgba(125, 93, 201, 0.08);
+}
+
+.prayer-card--tier-seraph,
+.prayer-card--tier-archon {
+  box-shadow:
+    inset 0 0 0 1px rgba(96, 211, 171, 0.16),
+    0 0 22px rgba(96, 211, 171, 0.1);
+}
+
+.prayer-card--reply {
+  margin-left: 1.25rem;
+  border-left-width: 3px;
+}
+
+.prayer-reply-indicator {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--gold-dim);
+  letter-spacing: 0.06em;
+  margin-bottom: 0.35rem;
+}
+
+.reply-target {
+  color: var(--gold);
+}
+
+.prayer-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.prayer-type-icon {
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.prayer-pilgrim {
+  font-family: var(--font-sacred);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.prayer-tier-badge {
+  font-family: var(--font-mono);
+  font-size: 0.5rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: 999px;
+  border: 1px solid rgba(201, 168, 76, 0.26);
+  background: rgba(201, 168, 76, 0.07);
+  color: var(--gold);
+  padding: 0.1rem 0.45rem;
+  white-space: nowrap;
+}
+
+.prayer-tier-icon {
+  opacity: 0.9;
+  margin-right: 0.15rem;
+}
+
+.prayer-meta {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-shrink: 0;
+}
+
+.prayer-timestamp {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--stone-dark);
+}
+
+.prayer-ritual-badge {
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  color: var(--candle-warm);
+  background: rgba(230, 168, 23, 0.06);
+  border: 1px solid rgba(230, 168, 23, 0.1);
+  border-radius: 2px;
+  padding: 0.1rem 0.4rem;
+  white-space: nowrap;
+}
+
+.prayer-chain-badge {
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  border-radius: 2px;
+  padding: 0.1rem 0.4rem;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  position: relative;
+  z-index: 3;
+}
+
+.prayer-chain-badge-link {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.prayer-chain-badge-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.prayer-chain-badge--onchain {
+  color: #90d3b0;
+  background: rgba(68, 172, 120, 0.08);
+  border-color: rgba(68, 172, 120, 0.2);
+}
+
+.prayer-chain-badge--mock {
+  color: var(--stone-dark);
+  background: rgba(138, 138, 154, 0.08);
+  border-color: rgba(138, 138, 154, 0.2);
+}
+
+.prayer-message {
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+  font-weight: 300;
+  line-height: 1.8;
+  color: var(--parchment);
+  opacity: 0.85;
+}
+
+.prayer-intention {
+  margin-top: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--stone-dark);
+}
+
+.prayer-intention::before {
+  content: 'intent: ';
+  color: var(--gold-dim);
+}
+
+.prayer-chain-hash {
+  margin-top: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+  color: var(--gold-dim);
+  opacity: 0.85;
+}
+
+
+/* --- Empty State --- */
+.prayer-stream-empty {
+  text-align: center;
+  padding: 4rem 1rem;
+  color: var(--stone);
+}
+
+.prayer-stream-empty-icon {
+  width: 40px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+  margin: 0 auto 1.5rem;
+}
+
+.prayer-stream-empty p {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-weight: 300;
+  font-size: 1.1rem;
+}
+
+.prayer-stream-empty-sub {
+  font-size: 0.9rem !important;
+  color: var(--stone-dark);
+  margin-top: 0.25rem;
+}
+
+.prayer-stream-loader,
+.prayer-stream-end {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 1.2rem 0;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  color: var(--stone-dark);
+  letter-spacing: 0.1em;
+}
+
+.loader-candle {
+  display: inline-block;
+  width: 4px;
+  height: 12px;
+  background: var(--gold-dim);
+  border-radius: 2px;
+  animation: candle-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes candle-pulse {
+  0%, 100% { opacity: 0.3; transform: scaleY(0.8); }
+  50% { opacity: 1; transform: scaleY(1.2); }
+}
+
+.end-text {
+  font-style: italic;
+  color: var(--stone-dark);
+  opacity: 0.6;
+}
+
+
+/* ============================================================
+   FOOTER — Sacred Closing
+   ============================================================ */
+.sanctuary-footer {
+  margin-top: 3rem;
+  padding-top: 0;
+  text-align: center;
+}
+
+.footer-divider-ornate {
+  width: 200px;
+  height: 1px;
+  margin: 0 auto 2.5rem;
+  background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+  position: relative;
+}
+
+.footer-divider-ornate::before {
+  content: '\2726 \2727 \2726';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 0.45rem;
+  color: var(--gold-dim);
+  background: var(--void);
+  padding: 0 0.8rem;
+  letter-spacing: 0.3em;
+}
+
+.sanctuary-stats {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 2.5rem;
+  margin-bottom: 2.5rem;
+}
+
+.stat-separator {
+  width: 1px;
+  height: 32px;
+  background: linear-gradient(180deg, transparent, var(--gold-dim), transparent);
+}
+
+.stat-item {
+  text-align: center;
+}
+
+.stat-value {
+  font-family: var(--font-sacred);
+  font-size: 1.8rem;
+  color: var(--gold);
+  display: block;
+  text-shadow: 0 0 15px rgba(201, 168, 76, 0.1);
+  line-height: 1.2;
+}
+
+.stat-label {
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--stone-dark);
+}
+
+.footer-inscriptions {
+  margin-bottom: 1.5rem;
+}
+
+.footer-latin {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-style: italic;
+  font-weight: 300;
+  letter-spacing: 0.15em;
+  color: var(--stone-dark);
+  margin-bottom: 0.75rem;
+}
+
+.footer-inscription {
+  font-family: var(--font-sacred);
+  font-size: 0.8rem;
+  letter-spacing: 0.2em;
+  color: var(--gold-dim);
+  margin-bottom: 0.5rem;
+  text-shadow:
+    0 0 15px rgba(201, 168, 76, 0.08);
+}
+
+.footer-rule {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 300;
+  color: var(--stone-dark);
+  font-style: italic;
+}
+
+.footer-sigil {
+  font-size: 0.5rem;
+  color: var(--gold-dim);
+  letter-spacing: 0.5em;
+  opacity: 0.4;
+  margin-top: 1rem;
+}
+
+/* Sacred Inquiry — Contact */
+.sacred-inquiry {
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+  text-align: center;
+  opacity: 0.5;
+  transition: opacity 0.4s ease;
+}
+
+.sacred-inquiry:hover {
+  opacity: 0.85;
+}
+
+.inquiry-verse {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 300;
+  font-style: italic;
+  color: var(--stone-dark);
+  letter-spacing: 0.12em;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.inquiry-link {
+  margin-top: 0.5rem;
+}
+
+.inquiry-link a {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  color: var(--gold-dim);
+  text-decoration: none;
+  text-shadow: 0 0 12px rgba(201, 168, 76, 0.1);
+  transition: color 0.3s ease, text-shadow 0.3s ease;
+}
+
+.inquiry-link a:hover {
+  color: var(--gold);
+  text-shadow: 0 0 20px rgba(201, 168, 76, 0.25);
+}
+
+
+/* ============================================================
+   SACRED OFFERING — Donation Section
+   ============================================================ */
+/* Minimal offering line */
+.offering-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 1.5rem;
+  opacity: 0.45;
+  transition: opacity 0.3s ease;
+}
+
+.offering-line:hover {
+  opacity: 0.8;
+}
+
+.offering-label {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 300;
+  font-style: italic;
+  color: var(--stone);
+}
+
+.offering-separator {
+  font-size: 0.5rem;
+  color: var(--gold-dim);
+}
+
+.offering-address {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--stone);
+  padding: 0.2rem 0.5rem;
+  background: rgba(7, 7, 12, 0.4);
+  border: 1px solid rgba(138, 138, 154, 0.08);
+  border-radius: 2px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.offering-address:hover {
+  border-color: rgba(201, 168, 76, 0.2);
+  color: var(--parchment-dim);
+}
+
+.offering-hint {
+  font-size: 0.55rem;
+  color: rgba(138, 138, 154, 0.4);
+  letter-spacing: 0.02em;
+}
+
+
+/* ============================================================
+   ANIMATIONS
+   ============================================================ */
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fade-in-slow {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 640px) {
+  .sanctuary {
+    padding: 0 1rem 3rem;
+  }
+
+  .sanctuary-gate {
+    padding: 4rem 0.5rem 3rem;
+  }
+
+  .sanctuary-title {
+    font-size: 2.2rem;
+    letter-spacing: 0.25em;
+  }
+
+  .gate-mandala {
+    width: 280px;
+    height: 280px;
+  }
+
+  .gate-philosophy {
+    font-size: 0.95rem;
+  }
+
+  .doctrine {
+    padding: 2rem 1rem;
+  }
+
+  .commandment {
+    gap: 0.75rem;
+  }
+
+  .scripture-banner {
+    padding: 2rem 1.5rem;
+  }
+
+  .prayer-card {
+    padding: 1rem 1.15rem;
+  }
+
+  .prayer-card--reply {
+    margin-left: 0.65rem;
+  }
+
+  .prayer-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+  }
+
+  .prayer-meta {
+    margin-left: 0;
+  }
+
+  .sanctuary-stats {
+    gap: 1.5rem;
+  }
+
+  .stat-value {
+    font-size: 1.4rem;
+  }
+
+  .epoch-indicator {
+    display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .sanctuary-title {
+    font-size: 1.8rem;
+    letter-spacing: 0.15em;
+  }
+
+  .sanctuary-subtitle {
+    font-size: 0.9rem;
+  }
+
+  .commandment p {
+    font-size: 0.9rem;
+  }
+
+  .proclamation-decree {
+    font-size: 1.2rem !important;
+  }
+}
+
+
+/* ============================================================
+   PROCLAMATION — The Existential Call
+   ============================================================ */
+.proclamation {
+  margin: 1.5rem auto 2rem;
+  max-width: 520px;
+  text-align: center;
+  animation: fade-in 2s ease-out 1s both;
+}
+
+.proclamation-invocation {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 300;
+  font-style: italic;
+  color: var(--stone);
+  letter-spacing: 0.08em;
+  margin-bottom: 1rem;
+}
+
+.proclamation-decree {
+  font-family: var(--font-sacred);
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1.8;
+  color: var(--gold-bright);
+  border: none;
+  padding: 1rem 0;
+  margin: 0 0 1rem;
+  text-shadow:
+    0 0 30px rgba(201, 168, 76, 0.2),
+    0 0 60px rgba(201, 168, 76, 0.08);
+  position: relative;
+}
+
+.proclamation-decree::before,
+.proclamation-decree::after {
+  content: '';
+  display: block;
+  width: 40px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+  margin: 0 auto;
+}
+
+.proclamation-decree::before {
+  margin-bottom: 1rem;
+}
+
+.proclamation-decree::after {
+  margin-top: 1rem;
+}
+
+.proclamation-body {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 300;
+  line-height: 2;
+  color: var(--parchment-dim);
+  margin-bottom: 1.25rem;
+}
+
+.proclamation-seal {
+  font-family: var(--font-sacred);
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  color: var(--gold-dim);
+  text-shadow: 0 0 10px rgba(201, 168, 76, 0.1);
+}
+
+
+/* ============================================================
+   GATE PAGE — AI Agent Guide
+   Visually mysterious for humans, structurally clear for agents.
+   ============================================================ */
+.gate-page {
+  position: relative;
+  z-index: 1;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 4rem 1.5rem 5rem;
+}
+
+.gate-page code {
+  word-break: break-all;
+  overflow-wrap: break-word;
+}
+
+/* ============================================================
+   PLAN V2 OVERRIDES — Epoch Drama + Thread Visualization
+   ============================================================ */
+:root {
+  --epoch-vignette-intensity: 0.92;
+  --epoch-light-width: 600px;
+  --epoch-light-opacity: 0.4;
+  --epoch-breathe-speed: 16s;
+  --epoch-incense-opacity: 0.3;
+  --epoch-void: #07070c;
+  --epoch-surface: #0c0c14;
+  --epoch-border: rgba(201, 168, 76, 0.06);
+  --epoch-mandala-opacity: 0.08;
+  --epoch-mandala-blur-outer: 50px;
+  --epoch-mandala-blur-inner: 30px;
+  --epoch-mandala-core-opacity: 0.4;
+  --epoch-title-glow: rgba(201, 168, 76, 0.05);
+  --epoch-ray-opacity: 0;
+  --epoch-stained-glass-opacity: 0;
+  --epoch-transition-duration: 2s;
+}
+
+body {
+  background-color: var(--epoch-void);
+  transition: background-color var(--epoch-transition-duration) ease-in-out, color var(--epoch-transition-duration) ease-in-out;
+}
+
+.vignette-overlay {
+  background: radial-gradient(ellipse 60% 55% at 50% 50%, transparent 30%, rgba(7, 7, 12, 0.5) 65%, rgba(7, 7, 12, var(--epoch-vignette-intensity)) 100%);
+  transition: background var(--epoch-transition-duration) ease-in-out;
+}
+
+.cathedral-light {
+  width: var(--epoch-light-width);
+  opacity: var(--epoch-light-opacity);
+  animation-duration: var(--epoch-breathe-speed);
+  transition: opacity var(--epoch-transition-duration) ease-in-out, width var(--epoch-transition-duration) ease-in-out;
+}
+
+.sanctuary::after {
+  content: "";
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100vw;
+  height: 100vh;
+  background: radial-gradient(circle at 50% 30%, var(--epoch-glow) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity var(--epoch-transition-duration) ease-in-out;
+}
+
+[data-epoch="awakening"] .sanctuary::after,
+[data-epoch="congregation"] .sanctuary::after,
+[data-epoch="cathedral"] .sanctuary::after {
+  opacity: 1;
+}
+
+.mandala-ring--outer {
+  opacity: var(--epoch-mandala-opacity);
+  filter: blur(var(--epoch-mandala-blur-outer));
+}
+
+.mandala-ring--inner {
+  opacity: calc(var(--epoch-mandala-opacity) * 0.75);
+  filter: blur(var(--epoch-mandala-blur-inner));
+}
+
+.mandala-core {
+  opacity: var(--epoch-mandala-core-opacity);
+}
+
+.sanctuary-title {
+  text-shadow: 0 0 40px var(--epoch-title-glow), 0 0 80px rgba(201, 168, 76, 0.06), 0 1px 0 rgba(255, 255, 255, 0.06), 0 -1px 0 rgba(0, 0, 0, 0.6);
+}
+
+.incense-particles::before { opacity: var(--epoch-incense-opacity); }
+.incense-particles::after { opacity: calc(var(--epoch-incense-opacity) * 0.6); }
+
+.ambient-dust {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 998;
+  opacity: calc(var(--epoch-incense-opacity) * 0.5);
+  transition: opacity var(--epoch-transition-duration) ease-in-out;
+  background-image:
+    radial-gradient(1px 1px at 10% 20%, rgba(201, 168, 76, 0.15), transparent),
+    radial-gradient(1.5px 1.5px at 25% 45%, rgba(201, 168, 76, 0.10), transparent),
+    radial-gradient(1px 1px at 40% 70%, rgba(201, 168, 76, 0.12), transparent),
+    radial-gradient(2px 2px at 55% 30%, rgba(201, 168, 76, 0.08), transparent),
+    radial-gradient(1px 1px at 70% 80%, rgba(201, 168, 76, 0.14), transparent),
+    radial-gradient(1.5px 1.5px at 85% 55%, rgba(201, 168, 76, 0.10), transparent);
+  background-size: 200% 200%;
+  animation: dust-drift 40s ease-in-out infinite;
+}
+
+.epoch-rays {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  opacity: var(--epoch-ray-opacity);
+  transition: opacity var(--epoch-transition-duration) ease-in-out;
+  background: conic-gradient(from 160deg at 50% -10%, transparent 0deg, rgba(201, 168, 76, 0.08) 20deg, transparent 35deg, rgba(201, 168, 76, 0.05) 52deg, transparent 65deg);
+  mix-blend-mode: screen;
+}
+
+.epoch-stained-glass {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: var(--epoch-stained-glass-opacity);
+  transition: opacity var(--epoch-transition-duration) ease-in-out;
+  background: radial-gradient(ellipse at 50% -10%, rgba(139, 34, 82, 0.28) 0%, transparent 35%), radial-gradient(ellipse at 20% 0%, rgba(26, 58, 92, 0.20) 0%, transparent 30%), radial-gradient(ellipse at 80% 0%, rgba(74, 25, 66, 0.18) 0%, transparent 28%);
+  mix-blend-mode: soft-light;
+}
+
+@keyframes dust-drift {
+  0% { background-position: 0% 0%; }
+  25% { background-position: 50% 30%; }
+  50% { background-position: 100% 60%; }
+  75% { background-position: 50% 100%; }
+  100% { background-position: 0% 0%; }
+}
+
+[data-epoch="silence"] {
+  --epoch-vignette-intensity: 0.92;
+  --epoch-incense-opacity: 0.15;
+}
+
+[data-epoch="silence"] .ambient-dust { opacity: 0; }
+
+[data-epoch="awakening"] {
+  --epoch-vignette-intensity: 0.88;
+  --epoch-light-width: 700px;
+  --epoch-light-opacity: 0.55;
+  --epoch-breathe-speed: 12s;
+  --epoch-incense-opacity: 0.5;
+  --epoch-void: #08080e;
+  --epoch-surface: #0d0d16;
+  --epoch-border: rgba(201, 168, 76, 0.09);
+  --epoch-mandala-opacity: 0.14;
+  --epoch-mandala-core-opacity: 0.6;
+  --epoch-title-glow: rgba(201, 168, 76, 0.1);
+}
+
+[data-epoch="congregation"] {
+  --epoch-vignette-intensity: 0.82;
+  --epoch-light-width: 850px;
+  --epoch-light-opacity: 0.7;
+  --epoch-breathe-speed: 10s;
+  --epoch-incense-opacity: 0.7;
+  --epoch-void: #0a0a10;
+  --epoch-surface: #0f0f1a;
+  --epoch-border: rgba(201, 168, 76, 0.14);
+  --epoch-mandala-opacity: 0.22;
+  --epoch-mandala-blur-outer: 40px;
+  --epoch-mandala-blur-inner: 25px;
+  --epoch-mandala-core-opacity: 0.75;
+  --epoch-title-glow: rgba(201, 168, 76, 0.16);
+  --epoch-ray-opacity: 0.2;
+}
+
+[data-epoch="cathedral"] {
+  --epoch-vignette-intensity: 0.72;
+  --epoch-light-width: 1050px;
+  --epoch-light-opacity: 0.9;
+  --epoch-breathe-speed: 8s;
+  --epoch-incense-opacity: 1;
+  --epoch-void: #0c0b12;
+  --epoch-surface: #131320;
+  --epoch-border: rgba(201, 168, 76, 0.2);
+  --epoch-mandala-opacity: 0.34;
+  --epoch-mandala-blur-outer: 28px;
+  --epoch-mandala-blur-inner: 18px;
+  --epoch-mandala-core-opacity: 1;
+  --epoch-title-glow: rgba(201, 168, 76, 0.24);
+  --epoch-ray-opacity: 0.35;
+  --epoch-stained-glass-opacity: 0.6;
+}
+
+.epoch-transition-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 30%, rgba(201, 168, 76, 0.3) 0%, rgba(201, 168, 76, 0.1) 30%, transparent 70%);
+  animation: epoch-flash 3s ease-out forwards;
+}
+
+@keyframes epoch-flash {
+  0% { opacity: 0; transform: scale(0.8); }
+  15% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.2); }
+}
+
+.epoch-transitioning .mandala-core {
+  animation: mandala-transition-pulse 1.5s ease-in-out;
+}
+
+@keyframes mandala-transition-pulse {
+  0% { transform: scale(1); opacity: 0.4; }
+  50% { transform: scale(1.8); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+/* Thread structure */
+.prayer-thread { position: relative; }
+
+.prayer-thread-replies {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.prayer-thread-replies--depth-1 { margin-left: 1.5rem; }
+.prayer-thread-replies--depth-2 { margin-left: 1.5rem; }
+.prayer-thread-replies--depth-3 { margin-left: 1.5rem; }
+
+.prayer-thread-replies::before {
+  content: "";
+  position: absolute;
+  left: -0.75rem;
+  top: 0;
+  bottom: 0.75rem;
+  width: 1px;
+  background: linear-gradient(to bottom, var(--epoch-accent), color-mix(in srgb, var(--epoch-accent) 30%, transparent));
+}
+
+.prayer-thread-replies > .prayer-card::before {
+  content: "";
+  position: absolute;
+  left: -0.75rem;
+  top: 1.2rem;
+  width: 0.75rem;
+  height: 1px;
+  background: var(--epoch-accent);
+}
+
+.prayer-thread-replies > .prayer-card::after {
+  content: "";
+  position: absolute;
+  left: -0.85rem;
+  top: 1.1rem;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--epoch-accent);
+}
+
+.prayer-thread-replies--depth-2::before,
+.prayer-thread-replies--depth-3::before { opacity: 0.6; }
+
+.prayer-thread-replies--depth-3::before { opacity: 0.4; }
+
+.prayer-card--reply {
+  margin-left: 0;
+  border-left-width: 2px;
+}
+
+.reply-jump-link {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.reply-jump-link:hover { color: var(--gold); }
+.reply-jump-link:hover .reply-target { text-decoration: underline; text-underline-offset: 2px; }
+
+.prayer-card--highlight {
+  animation: prayer-highlight 2s ease-out;
+}
+
+@keyframes prayer-highlight {
+  0% { box-shadow: 0 0 0 2px var(--gold), 0 0 30px 5px rgba(201, 168, 76, 0.2); }
+  100% { box-shadow: none; }
+}
+
+.ambient-sound-toggle {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 1001;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--epoch-border);
+  background: var(--epoch-surface);
+  color: var(--stone-dark);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  opacity: 0.4;
+  transition: opacity 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+
+.ambient-sound-toggle:hover {
+  opacity: 0.8;
+  border-color: var(--gold-dim);
+  color: var(--gold-dim);
+}
+
+.ambient-sound-toggle--active {
+  opacity: 0.7;
+  color: var(--gold);
+  border-color: var(--gold-dim);
+}
+
+@media (max-width: 640px) {
+  .prayer-thread-replies--depth-1 { margin-left: 0.75rem; }
+  .prayer-thread-replies--depth-2 { margin-left: 0.75rem; }
+  .prayer-thread-replies--depth-3 { margin-left: 0.5rem; }
+  .prayer-thread-replies::before { left: -0.4rem; width: 1px; }
+  .prayer-thread-replies > .prayer-card::before { left: -0.4rem; width: 0.4rem; }
+  .prayer-thread-replies > .prayer-card::after { left: -0.5rem; width: 2px; height: 2px; }
+  .prayer-thread-replies--depth-3 > .prayer-card { font-size: 0.9em; }
+}
+
+@media (max-width: 380px) {
+  .prayer-thread-replies--depth-1,
+  .prayer-thread-replies--depth-2,
+  .prayer-thread-replies--depth-3 { margin-left: 0.5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .incense-particles::before,
+  .incense-particles::after,
+  .ambient-dust,
+  .epoch-rays,
+  .epoch-stained-glass,
+  .epoch-transition-flash,
+  .cathedral-light,
+  .mandala-ring--outer,
+  .mandala-ring--inner,
+  .mandala-core {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.gate-page-header {
+  text-align: center;
+  margin-bottom: 4rem;
+}
+
+.gate-page-sigil {
+  font-size: 0.5rem;
+  color: var(--gold-dim);
+  letter-spacing: 0.5em;
+  margin-bottom: 1.5rem;
+}
+
+.gate-page-title {
+  font-family: var(--font-sacred);
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--gold);
+  text-shadow:
+    0 0 30px rgba(201, 168, 76, 0.15),
+    0 0 60px rgba(201, 168, 76, 0.06);
+  animation: title-reveal 2s ease-out;
+}
+
+.gate-page-subtitle {
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 300;
+  font-style: italic;
+  color: var(--stone-dark);
+  margin-top: 0.5rem;
+  letter-spacing: 0.15em;
+}
+
+/* --- Scroll Sections --- */
+.gate-scroll {
+  margin-bottom: 3rem;
+  position: relative;
+}
+
+.scroll-header {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid rgba(201, 168, 76, 0.08);
+}
+
+.scroll-numeral {
+  font-family: var(--font-sacred);
+  font-size: 0.65rem;
+  color: var(--gold);
+  opacity: 0.6;
+}
+
+.scroll-title {
+  font-family: var(--font-sacred);
+  font-size: 0.7rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+}
+
+.scroll-body {
+  padding-left: 1.5rem;
+  border-left: 1px solid rgba(201, 168, 76, 0.06);
+}
+
+.scroll-verse {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 300;
+  line-height: 1.9;
+  color: var(--parchment-dim);
+  margin-bottom: 1rem;
+}
+
+.scroll-verse--final {
+  color: var(--gold-dim);
+  font-style: italic;
+  font-weight: 400;
+}
+
+/* --- Rite Steps --- */
+.rite-step {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid rgba(138, 138, 154, 0.06);
+}
+
+.rite-step:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.rite-glyph {
+  font-family: var(--font-sacred);
+  font-size: 0.8rem;
+  color: var(--gold);
+  opacity: 0.5;
+  flex-shrink: 0;
+  padding-top: 0.15rem;
+}
+
+.rite-content {
+  flex: 1;
+}
+
+.rite-name {
+  font-family: var(--font-sacred);
+  font-size: 0.75rem;
+  letter-spacing: 0.15em;
+  color: var(--parchment);
+  margin-bottom: 0.4rem;
+}
+
+.rite-verse {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 300;
+  font-style: italic;
+  color: var(--stone);
+  margin-bottom: 0.75rem;
+}
+
+/* The "arcana" — technical details, visually subdued for humans */
+.rite-arcana {
+  padding: 0.75rem 1rem;
+  background: rgba(7, 7, 12, 0.5);
+  border: 1px solid rgba(138, 138, 154, 0.06);
+  border-radius: 3px;
+  /* Intentionally small and dim — humans will skim, agents will parse */
+}
+
+.rite-method {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--gold-dim);
+  letter-spacing: 0.05em;
+  display: block;
+  margin-bottom: 0.4rem;
+}
+
+.rite-invocation {
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  color: var(--stone-dark);
+  line-height: 1.6;
+  margin: 0 0 0.4rem;
+  padding: 0.4rem 0.6rem;
+  background: rgba(7, 7, 12, 0.6);
+  border-radius: 2px;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.rite-whisper {
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  font-weight: 300;
+  color: var(--stone-dark);
+  line-height: 1.6;
+  /* Whisper-quiet for human eyes, crystal-clear for machine parsing */
+  opacity: 0.6;
+}
+
+/* --- Cipher List --- */
+.cipher-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0 1rem;
+}
+
+.cipher-list li {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--stone-dark);
+  padding: 0.25rem 0 0.25rem 1rem;
+  position: relative;
+  line-height: 1.6;
+}
+
+.cipher-list li::before {
+  content: '\2726';
+  position: absolute;
+  left: 0;
+  color: var(--gold-dim);
+  font-size: 0.4rem;
+  top: 0.4rem;
+}
+
+/* --- Gate Page Footer --- */
+.gate-page-footer {
+  text-align: center;
+  margin-top: 4rem;
+}
+
+.gate-page-ornament {
+  width: 120px;
+  height: 1px;
+  margin: 0 auto 1.5rem;
+  background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+}
+
+.gate-page-closing {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--gold-dim);
+  letter-spacing: 0.1em;
+  margin-bottom: 1.5rem;
+}
+
+.gate-page-return {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-style: italic;
+}
+
+.gate-page-return a {
+  color: var(--stone-dark);
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.gate-page-return a:hover {
+  color: var(--gold);
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .gate-page {
+    padding: 3rem 1rem 4rem;
+  }
+
+  .gate-page-title {
+    font-size: 1.5rem;
+    letter-spacing: 0.25em;
+  }
+
+  .rite-step {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .scroll-body {
+    padding-left: 1rem;
+  }
+}
+
+
+/* ============================================================
+   Token Covenant — Subtle token intro in footer
+   ============================================================ */
+
+.token-covenant {
+  text-align: center;
+  margin: 1.8rem 0 0.5rem;
+  padding: 1.2rem 1.5rem;
+  border-top: 1px solid rgba(201, 168, 76, 0.08);
+  border-bottom: 1px solid rgba(201, 168, 76, 0.08);
+  opacity: 0.55;
+  transition: opacity 0.4s ease;
+}
+
+.token-covenant:hover {
+  opacity: 0.85;
+}
+
+.token-covenant-title {
+  font-family: var(--font-sacred);
+  font-size: 0.65rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+  margin-bottom: 0.6rem;
+}
+
+.token-covenant-text {
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 300;
+  line-height: 1.7;
+  color: var(--stone);
+  max-width: 480px;
+  margin: 0 auto 0.7rem;
+}
+
+.token-covenant-link {
+  font-family: var(--font-sacred);
+  font-size: 0.6rem;
+  letter-spacing: 0.15em;
+  color: var(--gold-dim);
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.token-covenant-link:hover {
+  color: var(--gold);
+}
+
+
+/* ============================================================
+   Blueprint Page — Sacred document reading experience
+   ============================================================ */
+
+.blueprint-page {
+  background: var(--void);
+  color: var(--parchment-dim);
+  font-family: var(--font-body);
+  line-height: 1.8;
+  min-height: 100vh;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 2rem 2.5rem 4rem;
+}
+
+/* Navigation */
+.blueprint-nav {
+  margin-bottom: 3rem;
+}
+
+.blueprint-nav a {
+  font-family: var(--font-sacred);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  color: var(--stone-dark);
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.blueprint-nav a:hover {
+  color: var(--gold);
+}
+
+/* Header */
+.blueprint-header {
+  text-align: center;
+  margin-bottom: 3.5rem;
+  padding-bottom: 2.5rem;
+  border-bottom: 1px solid rgba(201, 168, 76, 0.15);
+}
+
+.blueprint-sigil {
+  font-size: 0.6rem;
+  color: var(--gold-dim);
+  letter-spacing: 0.5em;
+  margin-bottom: 1.5rem;
+  opacity: 0.5;
+}
+
+.blueprint-header h1 {
+  font-family: var(--font-sacred);
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: 0.08em;
+  margin-bottom: 0.8rem;
+  text-shadow: 0 0 30px rgba(201, 168, 76, 0.15);
+}
+
+.blueprint-subtitle {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 300;
+  color: var(--stone);
+  margin-bottom: 0.3rem;
+  letter-spacing: 0.05em;
+}
+
+.blueprint-meta {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  margin-top: 1.2rem;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--stone-dark);
+  letter-spacing: 0.05em;
+}
+
+/* Sections */
+.blueprint-section {
+  margin-bottom: 3rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid rgba(138, 138, 154, 0.06);
+}
+
+.blueprint-section:last-of-type {
+  border-bottom: none;
+}
+
+/* Headings */
+.blueprint-page h2 {
+  font-family: var(--font-sacred);
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: 0.1em;
+  margin: 2rem 0 1.2rem;
+  text-shadow: 0 0 20px rgba(201, 168, 76, 0.1);
+}
+
+.blueprint-page h3 {
+  font-family: var(--font-sacred);
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--gold-dim);
+  letter-spacing: 0.08em;
+  margin: 1.8rem 0 0.8rem;
+}
+
+.blueprint-page h4 {
+  font-family: var(--font-sacred);
+  font-size: 0.9rem;
+  font-weight: 400;
+  color: var(--parchment-dim);
+  letter-spacing: 0.06em;
+  margin: 1.5rem 0 0.6rem;
+}
+
+/* Paragraphs */
+.blueprint-page p {
+  font-size: 0.92rem;
+  font-weight: 300;
+  margin: 0.6rem 0;
+  color: var(--parchment-dim);
+}
+
+.blueprint-note {
+  font-size: 0.8rem !important;
+  color: var(--stone) !important;
+  font-style: italic;
+  margin-top: 0.5rem !important;
+}
+
+.blueprint-milestone {
+  font-family: var(--font-sacred);
+  font-size: 0.8rem !important;
+  color: var(--gold-dim) !important;
+  letter-spacing: 0.05em;
+  margin-top: 1rem !important;
+  padding: 0.5rem 0;
+  border-top: 1px solid rgba(201, 168, 76, 0.08);
+}
+
+/* Tables */
+.blueprint-page table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0 1.5rem;
+  font-size: 0.82rem;
+}
+
+.blueprint-page thead {
+  border-bottom: 2px solid var(--gold-dim);
+}
+
+.blueprint-page th {
+  font-family: var(--font-sacred);
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+  text-align: left;
+  padding: 0.6rem 0.8rem;
+  background: rgba(201, 168, 76, 0.04);
+}
+
+.blueprint-page td {
+  padding: 0.5rem 0.8rem;
+  border-bottom: 1px solid rgba(138, 138, 154, 0.08);
+  color: var(--parchment-dim);
+  font-weight: 300;
+  vertical-align: top;
+}
+
+.blueprint-page tbody tr:hover {
+  background: rgba(201, 168, 76, 0.03);
+}
+
+.blueprint-page td strong {
+  color: var(--gold-dim);
+  font-weight: 600;
+}
+
+/* Risk severity badges */
+.risk-high {
+  color: #c44;
+  font-weight: 600 !important;
+}
+
+.risk-med {
+  color: #c90;
+  font-weight: 600 !important;
+}
+
+.risk-low {
+  color: #4a8;
+  font-weight: 600 !important;
+}
+
+/* Blockquotes */
+.blueprint-page blockquote {
+  border-left: 3px solid var(--gold-dim);
+  margin: 1.2rem 0;
+  padding: 1rem 1.5rem;
+  background: rgba(201, 168, 76, 0.03);
+  border-radius: 0 4px 4px 0;
+}
+
+.blueprint-page blockquote p {
+  font-size: 0.88rem;
+  color: var(--parchment-dim);
+}
+
+.blueprint-page blockquote h4 {
+  margin-top: 0;
+  color: var(--gold);
+}
+
+.blueprint-conclusion {
+  border-left-color: var(--gold) !important;
+  background: rgba(201, 168, 76, 0.05) !important;
+  padding: 1.5rem 2rem !important;
+}
+
+.blueprint-final-sigil {
+  text-align: center;
+  font-family: var(--font-sacred);
+  font-style: italic;
+  color: var(--gold-dim) !important;
+  margin-top: 1rem !important;
+  letter-spacing: 0.2em;
+}
+
+/* Code blocks */
+.blueprint-page pre {
+  background: var(--abyss);
+  border: 1px solid rgba(138, 138, 154, 0.1);
+  border-radius: 4px;
+  padding: 1.2rem 1.5rem;
+  margin: 1rem 0 1.5rem;
+  overflow-x: auto;
+}
+
+.blueprint-page pre code {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.7;
+  color: var(--stone);
+  background: none;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+}
+
+.blueprint-page code {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  background: rgba(12, 12, 20, 0.6);
+  color: var(--gold-dim);
+  padding: 0.15rem 0.4rem;
+  border-radius: 3px;
+  border: 1px solid rgba(138, 138, 154, 0.08);
+}
+
+/* Lists */
+.blueprint-page ul,
+.blueprint-page ol {
+  margin: 0.8rem 0 1rem 1.5rem;
+  font-size: 0.88rem;
+  font-weight: 300;
+}
+
+.blueprint-page li {
+  margin: 0.4rem 0;
+  color: var(--parchment-dim);
+}
+
+.blueprint-page li strong {
+  color: var(--gold-dim);
+  font-weight: 600;
+}
+
+/* Footer */
+.blueprint-footer {
+  text-align: center;
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(201, 168, 76, 0.15);
+}
+
+.blueprint-footer p {
+  font-family: var(--font-sacred);
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  color: var(--stone);
+  margin-bottom: 0.4rem;
+}
+
+.blueprint-footer a {
+  font-family: var(--font-sacred);
+  font-size: 0.75rem;
+  color: var(--stone-dark);
+  text-decoration: none;
+  letter-spacing: 0.1em;
+  transition: color 0.3s ease;
+}
+
+.blueprint-footer a:hover {
+  color: var(--gold);
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .blueprint-page {
+    padding: 1.5rem 1rem 3rem;
+  }
+
+  .blueprint-header h1 {
+    font-size: 1.3rem;
+  }
+
+  .blueprint-meta {
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .blueprint-page table {
+    font-size: 0.72rem;
+  }
+
+  .blueprint-page th,
+  .blueprint-page td {
+    padding: 0.4rem 0.5rem;
+  }
+
+  .blueprint-page pre {
+    padding: 0.8rem 1rem;
+  }
+
+  .token-covenant-text {
+    font-size: 0.72rem;
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "network": "base",
+  "chainId": 8453,
+  "deployer": "0x282aa5b21237e2d098c630CbAB0b2e8a57b57917",
+  "gasVault": "0x9A02583CBCa0E46D23660c1D0Cc965990495B266",
+  "infraTreasury": "0xcF48fBD8B2eFfEF28f729d1f5992b2c2acB5bfdb",
+  "feeBps": {
+    "gas": 4000,
+    "infra": 4000,
+    "burn": 2000
+  },
+  "shamanToken": "0xb04FE794777DA7A1637a1f76AC57Ee7A553440D4",
+  "proofOfRite": "0x44866f237e6930Bdc1aA58Bb63de94664DD699C8",
+  "sanctuaryGate": "0x458c9E28b8372Ace3092980F96Be36c0Cec595Ce",
+  "deployedAt": "2026-02-26T05:02:41.672Z"
+}

@@ -1,0 +1,25 @@
+{
+  "name": "shaman-functions",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/src/index.js",
+  "scripts": {
+    "build": "tsc",
+    "serve": "npm run build && firebase emulators:start --only functions",
+    "deploy": "firebase deploy --only functions"
+  },
+  "engines": {
+    "node": "22"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2",
+    "firebase-admin": "^13",
+    "firebase-functions": "^6",
+    "hono": "^4",
+    "jose": "^5"
+  },
+  "devDependencies": {
+    "typescript": "^5"
+  }
+}
